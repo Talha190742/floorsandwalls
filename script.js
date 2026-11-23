@@ -143,7 +143,7 @@ var visgraat = real('Visgraat laminaat houtlook', 11.99, 0);
 var kunstgras = real('Kunstgras Rotterdam', 8.99, -1);
 var clickLam = real('Laminaat', 7.95, 0);
 var data = [
-{ name: 'Laminaat', group: 'Vloeren', products: [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65].map(function (n, i) { return { name: 'Laminaat ' + (i + 1), price: 7.95, cat: 0, img: 'laminaat/foto' + n + '.webp' }; }) },
+{ name: 'Laminaat', group: 'Vloeren', products: [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65].map(function (n, i) { return { name: 'Laminaat ' + (i + 1), price: 25.95, cat: 0, img: 'laminaat/foto' + n + '.webp' }; }) },
 { name: 'Click PVC visgraat', group: 'Vloeren', products: [43, 44, 45, 46, 47, 48, 85, 86, 87, 88, 89, 90, 91, 92].map(function (n, i) { return { name: 'Click PVC visgraat ' + (i + 1), price: 18.95, cat: 1, img: 'visgraat%20klik%20PVC/foto' + n + '.webp' }; }) },
 { name: 'Plak PVC visgraat', group: 'Vloeren', products: [49, 50, 51, 52, 82, 83, 84].map(function (n, i) { return { name: 'Plak PVC visgraat ' + (i + 1), price: 23.95, cat: 2, img: 'visgraat%20plak%20PVC/foto' + n + '.webp' }; }) },
 { name: 'PVC marmerlook panelen', group: 'Wandpanelen', products: [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42].map(function (n, i) { return { name: 'PVC marmerlook paneel ' + (i + 1), price: 35, cat: 3, img: 'PVC%20wandpanelen/foto' + n + '.webp' }; }) },
