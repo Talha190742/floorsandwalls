@@ -149,7 +149,7 @@ var data = [
 { name: 'PVC marmerlook panelen', group: 'Wandpanelen', products: [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42].map(function (n, i) { return { name: 'PVC marmerlook paneel ' + (i + 1), price: 35, cat: 3, img: 'PVC%20wandpanelen/foto' + n + '.webp' }; }) },
 { name: 'Akoestische panelen', group: 'Wandpanelen', products: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(function (n, i) { return { name: 'Akoestisch paneel ' + (i + 1), price: 35, cat: 4, img: 'akoestische%20wandpanelen/foto' + (n === 0 ? '' : n) + '.webp' }; }) },
 { name: 'Hongaarse punt', group: 'Vloeren', products: [66, 67, 68, 69, 70, 71, 72].map(function (n, i) { return { name: 'Hongaarse punt ' + (i + 1), price: 16.95, cat: 5, img: 'hongaarse%20punt/foto' + n + '.webp' }; }) },
-{ name: 'Tegel laminaat', group: 'Vloeren', products: [73, 74, 75, 76, 77, 78, 80].map(function (n, i) { return { name: 'Tegel laminaat ' + (i + 1), price: 7.95, cat: 6, img: 'tegel%20laminaat/foto' + n + '.webp' }; }) }
+{ name: 'Tegel laminaat', group: 'Vloeren', products: [73, 74, 75, 76, 77, 78, 80].map(function (n, i) { return { name: 'Tegel laminaat ' + (i + 1), price: 25.95, cat: 6, img: 'tegel%20laminaat/foto' + n + '.webp' }; }) }
 ];
 var sel = (view < 0 || view > 6) ? 0 : view;
 var INTRO = [
