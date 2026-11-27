@@ -1,6 +1,6 @@
 (function () {
 var vals = {};
-var ROUTES = { '-1': '', '0': 'laminaat', '1': 'click-pvc-visgraat', '2': 'plak-pvc-visgraat', '3': 'pvc-marmerlook-panelen', '4': 'akoestische-panelen', '5': 'hongaarse-punt-vloeren', '6': 'tegel-laminaat', '10': 'over-floors-walls', '11': 'offerte-aanvragen', '12': 'contact-opnemen', '13': 'bedankt', '14': 'privacyverklaring' };
+var ROUTES = { '-1': '', '0': 'laminaat', '1': 'click-pvc-visgraat', '2': 'plak-pvc-visgraat', '3': 'pvc-marmerlook-panelen', '4': 'akoestische-panelen', '5': 'hongaarse-punt-vloeren', '6': 'tegel-laminaat', '7': 'visgraat-laminaat', '10': 'over-floors-walls', '11': 'offerte-aanvragen', '12': 'contact-opnemen', '13': 'bedankt', '14': 'privacyverklaring' };
 var settingHash = false;
 // Instagram-feed: plak hier de feed-URL van Behold (https://feeds.behold.so/JOUW-ID). Leeg = sectie blijft verborgen.
 var INSTA_FEED = '';
@@ -9,12 +9,13 @@ var PRELOAD = ["laminaat/foto18.webp", "laminaat/foto19.webp", "laminaat/foto20.
 var TITLES = {
 '-1': 'Floors & Walls | Laminaat, PVC vloeren en wandpanelen in Amersfoort',
 '0': 'Laminaat kopen in Amersfoort | Floors & Walls',
-'1': 'Click PVC visgraat vloeren | Floors & Walls Amersfoort',
-'2': 'Plak PVC visgraat vloeren | Floors & Walls Amersfoort',
+'1': 'Visgraat PVC klik vloeren | Floors & Walls Amersfoort',
+'2': 'Visgraat PVC plak vloeren | Floors & Walls Amersfoort',
 '3': 'PVC marmerlook wandpanelen | Floors & Walls Amersfoort',
 '4': 'Akoestische wandpanelen | Floors & Walls Amersfoort',
 '5': 'Hongaarse punt vloeren | Floors & Walls Amersfoort',
 '6': 'Tegel laminaat | Floors & Walls Amersfoort',
+'7': 'Visgraat laminaat | Floors & Walls Amersfoort',
 '10': 'Over Floors & Walls | Showroom, adres en openingstijden',
 '11': 'Offerte aanvragen | Floors & Walls',
 '12': 'Contact | Floors & Walls Amersfoort',
@@ -132,6 +133,37 @@ var st = this.state;
 var view = st.view;
 var WA = 'https://wa.me/31643542934';
 var MAIL = 'mailto:mushgroep@gmail.com';
+// Formulieren worden echt verstuurd via Web3Forms (https://web3forms.com). Plak hier de Access Key
+// die naar mushgroep@gmail.com is gestuurd. Zolang dit leeg is, opent de knop het mailprogramma.
+var WEB3KEY = '0b3c5a03-8732-4a65-84d4-bcb1cb7625c1';
+var goThanks = function (kind) {
+  try { sessionStorage.setItem('fw_thanks', kind); } catch (e) {}
+  window.location.href = 'bedankt/';
+};
+var sendMessage = function (subject, name, email, phone, message, ok, fail) {
+  if (!WEB3KEY) {
+    window.location.href = MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message);
+    setTimeout(ok, 800);
+    return;
+  }
+  var done = false;
+  var finish = function (good) { if (done) return; done = true; if (good) ok(); else fail(); };
+  var timer = setTimeout(function () { finish(false); }, 15000);
+  fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      access_key: WEB3KEY,
+      subject: subject,
+      from_name: 'Website Floors & Walls',
+      name: name,
+      email: email,
+      phone: phone,
+      message: message
+    })
+  }).then(function (r) { return r.json(); }).then(function (d) { clearTimeout(timer); finish(!!(d && d.success)); })
+    .catch(function () { clearTimeout(timer); finish(false); });
+};
 var enc = encodeURIComponent;
 var euro = function (n) { return '€ ' + n.toFixed(2).replace('.', ','); };
 var label = function (p) { return p.price == null ? '[PRIJS]' : euro(p.price); };
@@ -142,16 +174,22 @@ var tegel = real('Tegel laminaat zwart', 12.99, 0);
 var visgraat = real('Visgraat laminaat houtlook', 11.99, 0);
 var kunstgras = real('Kunstgras Rotterdam', 8.99, -1);
 var clickLam = real('Laminaat', 7.95, 0);
+var mk = function (rows, cat) {
+return rows.map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) { return ((a.r[5] ? 0 : 1) - (b.r[5] ? 0 : 1)) || (a.i - b.i); }).map(function (o) { return o.r; }).map(function (r) {
+return { room: r[6] ? 'vloeren/' + r[6] : '', photo: 'Foto volgt binnenkort', name: r[0], coll: r[1], decor: r[2], price: r[3], pak: r[4], cat: cat, img: r[5] ? 'vloeren/' + r[5] : '', full: r[0], sub: '', priceText: euro(r[3]) + ' per m²', pakText: '' };
+});
+};
 var data = [
-{ name: 'Laminaat', group: 'Vloeren', products: [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65].map(function (n, i) { return { name: 'Laminaat ' + (i + 1), price: 25.95, cat: 0, img: 'laminaat/foto' + n + '.webp' }; }) },
-{ name: 'Click PVC visgraat', group: 'Vloeren', products: [43, 44, 45, 46, 47, 48, 85, 86, 87, 88, 89, 90, 91, 92].map(function (n, i) { return { name: 'Click PVC visgraat ' + (i + 1), price: 18.95, cat: 1, img: 'visgraat%20klik%20PVC/foto' + n + '.webp' }; }) },
-{ name: 'Plak PVC visgraat', group: 'Vloeren', products: [49, 50, 51, 52, 82, 83, 84].map(function (n, i) { return { name: 'Plak PVC visgraat ' + (i + 1), price: 23.95, cat: 2, img: 'visgraat%20plak%20PVC/foto' + n + '.webp' }; }) },
+{ name: 'Laminaat', group: 'Vloeren', products: mk([["Dark nature oak","Atlantic 24 HRS","638",18.95,47.56,"attf638.webp","attf638-groot.webp"],["Gold nature oak","Atlantic 24 HRS","629",18.95,47.56,"attf629.webp","attf629-groot.webp"],["Warm donker","Casa","57453",22.95,57.79,"cs57453.webp","cs57453-sfeer.webp"],["Warm donker naturel","Casa","67899",22.95,57.79,"cs67899.webp","cs67899-sfeer.webp"],["Warm eiken","Casa","64715",22.95,57.79,"cs64715.webp","cs64715-sfeer.webp"],["Warm gebleekt","Casa","64714",22.95,57.79,"cs64714.webp","cs64714-sfeer.webp"],["Warm grijs","Casa","57449",22.95,57.79,"cs57449.webp","cs57449-sfeer.webp"],["Warm naturel","Casa","64818",22.95,57.79,"cs64818.webp","cs64818-sfeer.webp"],["Warm puur eiken","Casa","69081",22.95,57.79,"cs69081.webp","cs69081-sfeer.webp"],["Warm vergrijsd","Casa","57452",22.95,57.79,"cs57452.webp","cs57452-sfeer.webp"],["Bleached synchro oak","Casa Synchro","69078",23.95,60.31,"css69078.webp","css69078-sfeer.webp"],["Dark brown synchro oak","Casa Synchro","69076",23.95,60.31,"css69076.webp","css69076-sfeer.webp"],["Nature synchro oak","Casa Synchro","69079",23.95,60.31,"css69079.webp","css69079-sfeer.webp"],["Smoked synchro oak","Casa Synchro","69077",23.95,60.31,"css69077.webp","css69077-sfeer.webp"],["Warm synchro oak","Casa Synchro","69080",23.95,60.31,"css69080.webp","css69080-sfeer.webp"],["Rivier rood eiken","Century Lodge","4570",22.95,61.83,"cl4570.webp","cl4570-groot.webp"],["Brown nature oak","Atlantic 24 HRS","647",18.95,47.56,""],["Dark brown nature oak","Atlantic 24 HRS","650",18.95,47.56,""],["Grey nature oak","Atlantic 24 HRS","652",18.95,47.56,""],["Sand nature oak","Atlantic 24 HRS","654",18.95,47.56,""],["Grey XXL oak","Atlantic 24 HRS Wide","655",19.95,56.66,""],["Nature XXL oak","Atlantic 24 HRS Wide","649",19.95,56.66,""],["Brown oak","Century Lodge","6603",22.95,61.83,""],["Nature oak","Century Lodge","6600",22.95,61.83,""],["Natuur zand","Century Lodge","4547",22.95,61.83,""],["Pool grijs eiken","Century Lodge","4572",22.95,61.83,""],["Baltisch eiken","Classic 7 MM","EHL046",18.5,46.14,""],["Engels grijs eiken","Classic 7 MM","EL1094",18.5,46.14,""],["Engels natuur eiken","Classic 7 MM","EL1093",18.5,46.14,""],["Italiaans eiken","Classic 7 MM","EL1056",18.5,46.14,""],["Mergel eiken","Classic 7 MM","EL1062",18.5,46.14,""],["Saksisch eiken","Classic 7 MM","EL2968",18.5,46.14,""],["Siberisch eiken","Classic 7 MM","EPL139",18.5,46.14,""],["Dark oak","Classic Aqua","075",30.95,61.75,""],["Donker natuur eiken","Classic Aqua","EL2192",30.95,61.75,""],["Eiken donker","Classic Aqua","EL2190",30.95,61.75,""],["Eiken grijs","Classic Aqua","EL2135",30.95,61.75,""],["Eiken licht","Classic Aqua","EL2240",30.95,61.75,""],["Engels donker","Classic Aqua","047",30.95,61.75,""],["Engels wit","Classic Aqua","045",30.95,61.75,""],["Gerookt eiken","Classic Aqua","015",30.95,61.75,""],["Grijs natuur eiken","Classic Aqua","EL2173",30.95,61.75,""],["Honing naturel eiken","Classic Aqua","EL2172",30.95,61.75,""],["Licht grijs","Classic Aqua","178",30.95,61.75,""],["Licht naturel eiken","Classic Aqua","EL2151",30.95,61.75,""],["Naturel eiken","Classic Aqua","EL2152",30.95,61.75,""],["Oud zwart","Classic Aqua","042",30.95,61.75,""],["Eiken","Classic Aqua 24 HRS","EL2035",25.95,51.77,""],["Grijs donker eiken","Classic Aqua 24 HRS","EL2078",25.95,51.77,""],["Grijs eiken","Classic Aqua 24 HRS","EL2065",25.95,51.77,""],["Honey oak","Classic Aqua 24 HRS","EL2856",25.95,51.77,""],["Zand beige eiken","Classic Aqua 24 HRS","EL2855",25.95,51.77,""],["Eiken XXL","Grande XXL","62963",27.95,108.5,""],["Grijs eiken XXL","Grande XXL","62961",27.95,108.5,""],["Licht eiken XXL","Grande XXL","64051",27.95,108.5,""],["Natuur eiken XXL","Grande XXL","64052",27.95,108.5,""],["Beton grijs","Kingsize Aqua","EPL167",31.95,80.99,""],["Vintage donker","Kingsize Aqua","9636",31.95,80.99,""],["Parel eiken","Kingsize Aqua 4V 24 HRS","9669",26.95,68.32,""],["Vintage licht","Kingsize Aqua 4V 24 HRS","9625",26.95,68.32,""],["Warm naturel","Kingsize Aqua 4V 24 HRS","9647",26.95,68.32,""],["Warm natuur eiken","Kingsize Aqua 4V 24 HRS","EL2203",26.95,68.32,"kstfel2203.webp","kstfel2203-groot.webp"],["Bbleached oak","Large Aqua","9940",30.95,78.71,""],["Brown oak","Large Aqua","EL2402",30.95,78.71,""],["Castle aak","Large Aqua","9960",30.95,78.71,""],["Grey oak","Large Aqua","EL2403",30.95,78.71,""],["Italian brown oak","Large Aqua","EL2153",30.95,78.71,""],["Italian natural","Large Aqua","EL2152",30.95,78.71,""],["Italian white natural","Large Aqua","EL2151",30.95,78.71,""],["Italian white oak","Large Aqua","EL2150",30.95,78.71,""],["Light grey oak","Large Aqua","EPL183",30.95,78.71,""],["Oak brown nature","Large Aqua","9975",30.95,78.71,""],["Oak grey nature","Large Aqua","9965",30.95,78.71,""],["Oak light nature","Large Aqua","9970",30.95,78.71,""],["Smoked oak","Large Aqua","9950",30.95,78.71,""],["Soft oak","Large Aqua","9945",30.95,78.71,""],["White oak","Large Aqua","EPL188",30.95,78.71,""],["Asher bruin eiken","Large Aqua 4V 24 HRS","EL2043",25.95,65.99,""],["Asher warm eiken","Large Aqua 4V 24 HRS","EL2014",25.95,65.99,""],["Invicta bruin eiken","Large Aqua 4V 24 HRS","EL2029",25.95,65.99,""],["Invicta licht grijs eiken","Large Aqua 4V 24 HRS","EL2028",25.95,65.99,""],["Invicta naturel eiken","Large Aqua 4V 24 HRS","EL2027",25.95,65.99,""],["Invicta wit eiken","Large Aqua 4V 24 HRS","EL2026",25.95,65.99,""],["Italiaans donker eiken","Large Aqua 4V 24 HRS","EL2202",25.95,65.99,""],["Italiaans natuurlijk eiken","Large Aqua 4V 24 HRS","EL2209",25.95,65.99,""],["XXL bruin natuur","Majestic","80671",32.95,59.34,""],["XXL grijs natuur","Majestic","40301",32.95,59.34,""],["XXL ivoor natuur","Majestic","80641",32.95,59.34,""],["XXL licht natuur","Majestic","80651",32.95,59.34,""],["XXL naturel natuur","Majestic","80631",32.95,59.34,""],["XXL warm natuur","Majestic","80661",32.95,59.34,""],["Frans cassette patroon","Master Pieces","980",46.95,109.39,""],["Frans-bruin cassette patroon","Master Pieces","997",46.95,109.39,""],["Kasteel cassette patroon","Master Pieces","017",46.95,100.14,""],["Elegant Frans eiken","Smart Living","5004",18.95,53.06,""],["Elegant donker eiken","Smart Living","5002",18.95,53.06,""],["Elegant goud eiken","Smart Living","5001",18.95,53.06,""],["Elegant licht eiken","Smart Living","5005",18.95,53.06,""],["Elegant verweeerd eiken","Smart Living","5003",18.95,53.06,""],["Brons eiken","Suite Aqua 24 HRS","823",25.95,69.34,""],["Bruin eiken","Suite Aqua 24 HRS","827",25.95,69.34,""],["Donker bruin eiken","Suite Aqua 24 HRS","826",25.95,69.34,""],["Goud eiken","Suite Aqua 24 HRS","822",25.95,69.34,""],["Grijs eiken","Suite Aqua 24 HRS","825",25.95,69.34,""],["Platina eiken","Suite Aqua 24 HRS","821",25.95,69.34,""],["Titanium eiken","Suite Aqua 24 HRS","824",25.95,69.34,""],["Zilver eiken","Suite Aqua 24 HRS","820",25.95,69.34,""],["Donker zand eiken","Trendline","9075",16.95,41.87,""],["Licht eiken","Trendline","9060",16.95,41.87,""],["Natuur grijs eiken","Trendline","9023",16.95,41.87,""],["Warm rood eiken","Trendline","9000",16.95,41.87,""],["Zand eiken","Trendline","8070",16.95,41.87,""],["Licht vintage","Urban Essentials","1745",20.95,41.8,""],["Puur natuur eiken","Urban Essentials","1715",20.95,41.8,""],["Zwart eiken","Urban Naturals","1770",22.95,48.91,""],["Natuur grijs","Wood Pro","4004",20.5,45.51,""],["Natuur licht eiken","Wood Pro","4006",20.5,45.51,""],["Natuur rustiek","Wood Pro","4005",20.5,45.51,""],["Natuur traditioneel","Wood Pro","4003",20.5,45.51,""],["Authentiek grijs","Wood Pro Max","136",20.95,52.1,""],["Bruin grijs eiken","Wood Pro Max","138",20.95,52.1,""],["Bruin natuur eiken","Wood Pro Max","134",20.95,52.1,""],["Eiken","Wood Pro Max","112",20.95,52.1,""],["Goud eiken","Wood Pro Max","132",20.95,52.1,""],["Honing eiken","Wood Pro Max","129",20.95,52.1,""],["Modern grijs","Wood Pro Max","116",20.95,52.1,""],["Olijf eiken","Wood Pro Max","130",20.95,52.1,""],["Zacht eiken","Wood Pro Max","120",20.95,52.1,""],["Donker eiken","Wood Pro Max Synchro","360",23.95,59.56,""],["Goud beige eiken","Wood Pro Max Synchro","370",23.95,59.56,""],["Klassiek bruin","Wood Pro Max Synchro","410",23.95,59.56,""],["Licht beige eiken","Wood Pro Max Synchro","330",23.95,59.56,""],["Licht gebrand eiken","Wood Pro Max Synchro","420",23.95,59.56,""],["Naturel eiken","Wood Pro Max Synchro","340",23.95,59.56,""],["Natuur blond eiken","Wood Pro Max Synchro","390",23.95,59.56,""],["Scandinavisch zand eiken","Wood Pro Max Synchro","380",23.95,59.56,""],["Urban grijs eiken","Wood Pro Max Synchro","400",23.95,59.56,""],["Light beige oak","Wood Pro Synchro","7330",20.95,46.51,""],["Mocca oak","Wood Pro Synchro","7360",20.95,46.51,""],["Natural oak","Wood Pro Synchro","7340",20.95,46.51,""]], 0) },
+{ name: 'Visgraat PVC klik', group: 'Vloeren', products: [43, 44, 45, 46, 47, 48, 85].map(function (n, i) { return { name: 'Visgraat PVC klik ' + (i + 1), price: 18.95, cat: 1, img: 'visgraat%20klik%20PVC/foto' + n + '.webp' }; }) },
+{ name: 'Visgraat PVC plak', group: 'Vloeren', products: [49, 50, 51, 52, 82, 83, 84].map(function (n, i) { return { name: 'Visgraat PVC plak ' + (i + 1), price: 23.95, cat: 2, img: 'visgraat%20plak%20PVC/foto' + n + '.webp' }; }) },
 { name: 'PVC marmerlook panelen', group: 'Wandpanelen', products: [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42].map(function (n, i) { return { name: 'PVC marmerlook paneel ' + (i + 1), price: 35, cat: 3, img: 'PVC%20wandpanelen/foto' + n + '.webp' }; }) },
 { name: 'Akoestische panelen', group: 'Wandpanelen', products: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(function (n, i) { return { name: 'Akoestisch paneel ' + (i + 1), price: 35, cat: 4, img: 'akoestische%20wandpanelen/foto' + (n === 0 ? '' : n) + '.webp' }; }) },
 { name: 'Hongaarse punt', group: 'Vloeren', products: [66, 67, 68, 69, 70, 71, 72].map(function (n, i) { return { name: 'Hongaarse punt ' + (i + 1), price: 16.95, cat: 5, img: 'hongaarse%20punt/foto' + n + '.webp' }; }) },
-{ name: 'Tegel laminaat', group: 'Vloeren', products: [73, 74, 75, 76, 77, 78, 80].map(function (n, i) { return { name: 'Tegel laminaat ' + (i + 1), price: 25.95, cat: 6, img: 'tegel%20laminaat/foto' + n + '.webp' }; }) }
+{ name: 'Tegel laminaat', group: 'Vloeren', products: mk([["Antraciet graniet 120x60","Industry Tiles","205",46.95,100.14,""],["Beton grijs 120x60","Industry Tiles","967",46.95,100.14,""],["Beton licht grijs 120x60","Industry Tiles","237",46.95,100.14,""],["Beton steen 120x60","Industry Tiles","222",46.95,100.14,""],["Beton zwart 120x60","Industry Tiles","093",46.95,100.14,""],["Donker grijs graniet 120x60","Industry Tiles","212",46.95,100.14,""],["Grijs graniet 120x60","Industry Tiles","229",46.95,100.14,""],["Grijs-beige graniet 120x60","Industry Tiles","062",46.95,100.14,""],["Steen grijs 120x60","Industry Tiles","251",46.95,100.14,""],["Wit gemarmerd 120x60","Industry Tiles","381",46.95,100.14,""],["Wit gezoet 120x60","Industry Tiles","253",46.95,100.14,""],["Wit marmer 120x60","Industry Tiles","677",46.95,100.14,""],["Beton wit","Kingsize Aqua","ELF637",31.95,80.99,"kself637.webp","kself637-sfeer.webp"],["Black","Kingsize Aqua","157",31.95,80.99,"ks157.webp","ks157-sfeer.webp"],["Black stone","Kingsize Aqua","ELF237",31.95,80.99,"kself237.webp","kself237-sfeer.webp"],["Licht grijs","Kingsize Aqua","ELF186",31.95,80.99,"kself186.webp","kself186-sfeer.webp"],["White marble","Kingsize Aqua","ELF812",31.95,80.99,"kself812.webp","kself812-groot.webp"],["Beige zand","Kingsize Aqua 4V 24 HRS","ELF661",26.95,68.32,"kstfelf661.webp","kstfelf661-sfeer.webp"],["Zacht grijs","Kingsize Aqua 4V 24 HRS","ELF662",26.95,68.32,"kstfelf662.webp","kstfelf662-groot.webp"],["Concrete anthracite","Smart Stone","6030",18.95,53.06,""],["Concrete light grey","Smart Stone","6000",18.95,53.06,""],["Granite dark","Smart Stone","6020",18.95,53.06,""],["Beton tegel","Stone Expression","9560",23.95,60.35,""],["Donkere tegel","Stone Expression","9570",23.95,60.35,""],["Grijze tegel","Stone Expression","9580",23.95,60.35,""],["Marmer tegel","Stone Expression","9550",23.95,60.35,""],["Zand gouden tegel","Stone Expression","9600",23.95,60.35,""],["Zand tegel","Stone Expression","9540",23.95,60.35,""],["Gold stone XL","Urban Stone XL","4443",27.95,61.41,""],["Grey granite XL","Urban Stone XL","30220",27.95,61.41,""],["Grey stone XL","Urban Stone XL","3274",27.95,61.41,""],["Light grey stone XL","Urban Stone XL","30090",27.95,61.41,""],["Rusty stone XL","Urban Stone XL","4447",27.95,61.41,""],["Sand stone XL","Urban Stone XL","4450",27.95,61.41,""],["White Stone XL","Urban Stone XL","4448",27.95,61.41,""]], 6) },
+{ name: 'Visgraat laminaat', group: 'Vloeren', products: mk([["Modern licht grijs","Master Pieces","086",46.95,97.84,"mp086.webp","mp086-sfeer.webp"],["Modern licht natuur","Master Pieces","079",46.95,97.84,"mp079.webp","mp079-sfeer.webp"],["Visgraat wit geaderd","Herringstone","23",29.95,26.15,""],["Visgraat zwart leisteen","Herringstone","389",29.95,26.15,""],["Klassiek grijs","Master Pieces","415",46.95,97.84,""],["Klassiek natuur","Master Pieces","456",46.95,97.84,""],["Modern grijs","Master Pieces","942",46.95,97.84,""],["Modern natuur","Master Pieces","973",46.95,97.84,""],["Modern warm","Master Pieces","959",46.95,97.84,""],["Verouderd grijs","Master Pieces","495",46.95,97.84,""],["Verouderd naturel","Master Pieces","501",46.95,97.84,""],["Visgraat donker bruin","Master Pieces","185",46.95,97.19,""],["Visgraat grijs","Master Pieces","192",46.95,97.19,""],["Visgraat natuur","Master Pieces","208",46.95,97.19,""],["Visgraat bruin eiken","Ville Visgraat","63274",29.95,35.31,"ville63274.webp"],["Visgraat donker eiken","Ville Visgraat","63273",29.95,35.31,"ville63273.webp"],["Visgraat eiken natuur","Ville Visgraat","63262",29.95,35.31,"ville63262.webp"],["Visgraat gerookt eiken","Ville Visgraat","63264",29.95,35.31,""],["Visgraat grijs eiken","Ville Visgraat","63277",29.95,35.31,"ville63277.webp"],["Visgraat licht eiken","Ville Visgraat","63276",29.95,35.31,"ville63276.webp"],["Visgraat natuur","Ville Visgraat","64111",29.95,35.31,"ville64111.webp"],["Visgraat natuur donker","Ville Visgraat","63271",29.95,35.31,"ville63271.webp"]], 7) }
 ];
-var sel = (view < 0 || view > 6) ? 0 : view;
+var sel = (view < 0 || view > 7) ? 0 : view;
 var INTRO = [
 'Laminaat met kliksysteem: zonder lijm te leggen en prima zelf te doen. Een slijtvaste, betaalbare vloer met een natuurlijke houtlook. Kom de dessins bekijken in onze showroom.',
 'Visgraatvloeren in PVC met een kliksysteem: geen lijm nodig en snel gelegd. PVC is waterbestendig en makkelijk schoon te houden. Zo krijg je de uitstraling van een klassieke visgraatvloer.',
@@ -159,7 +197,8 @@ var INTRO = [
 'PVC wandpanelen met een marmerlook, voor een luxe uitstraling zonder echt steen. Ze zijn waterbestendig en makkelijk schoon te maken, ook handig in de keuken of badkamer. Bekijk de uitvoeringen in onze showroom.',
 'Wandpanelen met houtlook latten op een geluiddempende laag. Ze dempen galm en geven een ruimte direct sfeer. Beschikbaar in meerdere kleuren, van licht eiken tot zwart, kom ze bekijken in de showroom.',
 'Vloeren in Hongaarse punt: een klassiek patroon waarbij de planken in een scherpe punt op elkaar aansluiten. Dat geeft een ruimte direct karakter en een luxe uitstraling. Kom de dessins bekijken in onze showroom.',
-'Laminaat in een tegellook, met de uitstraling van beton, leisteen of marmer. Zo krijg je de sfeer van een tegelvloer, in lichte of juist donkere tinten. Kom de dessins bekijken in onze showroom.'
+'Laminaat in een tegellook, met de uitstraling van beton, leisteen of marmer. Zo krijg je de sfeer van een tegelvloer, in lichte of juist donkere tinten. Kom de dessins bekijken in onze showroom.',
+'Laminaat in een visgraat- of chevronpatroon: de klassieke parketlook voor een betaalbare prijs. Prijzen per m² en per pak, kom de dessins bekijken in onze showroom.'
 ];
 
 var jump = function (id, smooth) {
@@ -184,6 +223,7 @@ self.setState({ view: -1, menuOpen: false, searchOpen: false });
 jump(id, wasHome);
 };
 };
+window.__pf = window.__pf || {};
 var th = function (u) { return u; };
 var byKey = {};
 data.forEach(function (c) { c.products.forEach(function (p) { if (p.img) byKey[p.img] = p; }); });
@@ -201,7 +241,7 @@ if (i >= 0) l.splice(i, 1); else l.push(k);
 setFavs(l);
 };
 var quoteMsg = function (keys) {
-return keys.length ? 'Ik wil graag een offerte voor: ' + keys.map(function (k) { return byKey[k].name; }).join(', ') + '.' : '';
+return keys.length ? 'Ik wil graag een offerte voor: ' + keys.map(function (k) { return (byKey[k].full || byKey[k].name); }).join(', ') + '.' : '';
 };
 var openQuote = function (keys) {
 var form = {};
@@ -220,7 +260,7 @@ if (p.img) { openQuote([p.img]); return; }
 var form = {};
 for (var k in self.state.form) form[k] = self.state.form[k];
 var known = p.name.charAt(0) !== '[';
-var msg = known ? 'Ik wil graag een offerte voor: ' + p.name + '.' : (form['of-bericht'] || '');
+var msg = known ? 'Ik wil graag een offerte voor: ' + (p.full || p.name) + '.' : (form['of-bericht'] || '');
 form['of-bericht'] = msg;
 var next = { view: 11, menuOpen: false, searchOpen: false, form: form, quote: [], autoMsg: '', lb: -1 };
 if (p.cat >= 0) next.soort = p.cat;
@@ -232,8 +272,8 @@ jump('top', false);
 };
 var show = function (p, idx) {
 var known = p.name.charAt(0) !== '[';
-var text = known ? 'Hallo, ik heb interesse in ' + p.name + '. Kunnen jullie mij meer vertellen?' : 'Hallo, ik heb een vraag over jullie producten.';
-var out = { thumb: p.img ? th(p.img) : '', photo: p.photo, name: p.name, price: p.priceText || label(p), ask: ask(p), wa: WA + '?text=' + enc(text), img: p.img || '', hasImg: !!p.img, noImg: !p.img };
+var text = known ? 'Hallo, ik heb interesse in ' + (p.full || p.name) + '. Kunnen jullie mij meer vertellen?' : 'Hallo, ik heb een vraag over jullie producten.';
+var out = { loadMode: (idx || 0) < 4 ? 'eager' : 'lazy', prio: (idx || 0) < 2 ? 'high' : 'auto', sub: p.sub || '', hasSub: !!p.sub, pakText: p.pakText || '', hasPak: !!p.pakText, thumb: p.img ? th(p.img) : '', photo: p.photo, name: p.name, price: p.priceText || label(p), ask: ask(p), wa: WA + '?text=' + enc(text), img: p.img || '', hasImg: !!p.img, noImg: !p.img };
 if (p.img) {
 var on = isFav(p.img);
 out.heartFill = on ? '#E5484D' : 'none';
@@ -243,7 +283,7 @@ out.favLabel = (on ? 'Uit selectie halen: ' : 'Zet in selectie: ') + p.name;
 out.fav = function (e) { stop(e); toggleFav(p.img); };
 out.open = function (e) {
 stop(e);
-self.setState({ lb: idx, lbKeys: products.map(function (x) { return x.img; }) });
+self.setState({ lb: 0, lbKeys: [p.img] });
 setTimeout(function () { var c = document.getElementById('lb-close'); if (c && c.focus) c.focus(); }, 0);
 };
 }
@@ -293,16 +333,22 @@ var area = cl * cb;
 var need = area > 0 ? Math.ceil(area * (st.calc.extra ? 1.1 : 1)) : 0;
 var nl = function (n) { return (Math.round(n * 10) / 10).toString().replace('.', ','); };
 
-var shortNames = ['Laminaat', 'Click PVC', 'Plak PVC', 'PVC marmerlook', 'Akoestisch', 'Hongaarse punt', 'Tegel laminaat'];
-var cats = data.map(function (c, i) { return { name: c.name, short: shortNames[i], thumb: th(c.products[0].img), group: c.group, current: view === i, other: view !== i, go: go(i) }; });
+var shortNames = ['Laminaat', 'Visgraat PVC klik', 'Visgraat PVC plak', 'PVC marmerlook', 'Akoestisch', 'Hongaarse punt', 'Tegel laminaat', 'Visgraat laminaat'];
+var cats = data.map(function (c, i) { return { name: c.name, short: shortNames[i], thumb: th((c.products.filter(function (x) { return x.img; })[0] || { img: 'fotos/tegellaminaat.webp' }).img), group: c.group, current: view === i, other: view !== i, go: go(i) }; });
 var groupTabs = ['Vloeren', 'Wandpanelen'].map(function (g) {
 var first = 0;
 for (var gi = 0; gi < data.length; gi++) { if (data[gi].group === g) { first = gi; break; } }
-var cur = view >= 0 && view <= 6 && data[sel].group === g;
+var cur = view >= 0 && view <= 7 && data[sel].group === g;
 return { name: g, current: cur, other: !cur, go: go(first) };
 });
-var soortOrder = [0, 6, 1, 2, 5, 3, 4];
-var subCats = soortOrder.map(function (i) { return cats[i]; }).filter(function (c) { return c.group === data[sel].group; });
+var soortOrder = [0, 6, 7, 1, 2, 5, 3, 4];
+var pvcOn = sel === 1 || sel === 2;
+var subCats = [0, 6, 7, 1, 5, 3, 4].map(function (i) {
+var c = cats[i];
+if (i !== 1) return c;
+return { name: 'Visgraat PVC', short: 'Visgraat PVC', thumb: c.thumb, group: c.group, current: pvcOn, other: !pvcOn, go: go(1) };
+}).filter(function (c) { return c.group === data[sel].group; });
+var pvcTabs = [1, 2].map(function (i) { return { name: i === 1 ? 'Klik (zonder lijm)' : 'Plak (verlijmd)', current: sel === i, other: sel !== i, go: go(i) }; });
 var soorten = soortOrder.map(function (i, pos) {
 var c = data[i];
 return {
@@ -366,13 +412,13 @@ var lbN = lbKeys.length;
 var lbKey = (st.lb >= 0 && st.lb < lbN) ? lbKeys[st.lb] : null;
 var lbP = lbKey ? byKey[lbKey] : null;
 var lbGo = function (d) { return function (e) { stop(e); if (lbN > 1) self.setState({ lb: (st.lb + d + lbN) % lbN }); }; };
-var selNames = favs.map(function (k) { return byKey[k].name; });
+var selNames = favs.map(function (k) { return (byKey[k].full || byKey[k].name); });
 return {
 lbOpen: !!lbP,
 lbName: lbP ? lbP.name : '',
 lbCount: lbP ? (st.lb + 1) + ' / ' + lbN : '',
-lbSrc: lbKey || '',
-lbPreload: lbP && lbN > 1 ? [lbKeys[(st.lb + 1) % lbN], lbKeys[(st.lb - 1 + lbN) % lbN]] : [],
+lbSrc: lbP ? (lbP.room || lbKey) : '',
+lbPreload: lbP && lbN > 1 ? [lbKeys[(st.lb + 1) % lbN], lbKeys[(st.lb - 1 + lbN) % lbN]].map(function (k) { return (byKey[k] && byKey[k].room) || k; }) : [],
 lbMulti: lbN > 1,
 lbFavOn: lbP ? isFav(lbKey) : false,
 lbFavText: lbP && isFav(lbKey) ? 'In selectie' : 'Zet in selectie',
@@ -414,7 +460,7 @@ self.setState(next);
 } };
 }),
 isHome: view < 0,
-isCat: view >= 0 && view <= 6,
+isCat: view >= 0 && view <= 7,
 isOver: view === 10,
 isOfferte: view === 11,
 isContact: view === 12,
@@ -425,14 +471,16 @@ thanksContact: st.thanksKind !== 'offerte',
 cats: cats,
 groupTabs: groupTabs,
 subCats: subCats,
+pvcTabs: pvcTabs,
+isPvc: pvcOn,
 soorten: soorten,
 floors: soortOrder.map(function (i) { return cats[i]; }).filter(function (c) { return c.group === 'Vloeren'; }),
 walls: soortOrder.map(function (i) { return cats[i]; }).filter(function (c) { return c.group === 'Wandpanelen'; }),
-catName: data[sel].name,
+catName: pvcOn ? 'Visgraat PVC' : data[sel].name,
 catIntro: INTRO[sel],
 catGroup: data[sel].group,
 catCount: data[sel].products.length + ' producten',
-examples: products.slice(0, st.shown || 8).map(show),
+examples: (function () { var ex = products.slice(0, st.shown || 8).map(show); setTimeout(function () { products.slice(0, (st.shown || 8) + 8).forEach(function (q) { if (q.img && !window.__pf[q.img]) { window.__pf[q.img] = 1; var im = new Image(); im.src = q.img; } }); }, 400); return ex; })(),
 hasMore: products.length > (st.shown || 8),
 moreLeft: String(Math.max(0, products.length - (st.shown || 8))),
 usps: ['Alleen A-merken', 'Laagste prijs', 'Altijd garantie', 'Showroom van 3.000 m²', 'Beste service'],
@@ -452,6 +500,7 @@ go3: cats[3].go,
 go4: cats[4].go,
 go5: cats[5].go,
 go6: cats[6].go,
+go7: cats[7].go,
 goHome: nav('top'),
 navOver: go(10),
 navOfferte: go(11),
@@ -462,8 +511,9 @@ rvNext: function () { var t = document.getElementById('rv-track'); if (t) t.scro
 askTegel: ask(tegel),
 askVisgraat: ask(visgraat),
 askKunstgras: ask(kunstgras),
-offerteWa: firstBad === null ? WA + '?text=' + enc(offerteText) : '',
-offerteMail: firstBad === null ? MAIL + '?subject=' + enc('Offerteaanvraag via de website') + '&body=' + enc(offerteText) : '',
+sendLabel: st.sending ? 'Bezig met versturen…' : 'Verstuur bericht',
+sendErrO: !!st.sendErrO,
+sendErrC: !!st.sendErrC,
 setField: function (e) {
 var t = e && e.target;
 if (!t || !t.id) return;
@@ -515,20 +565,20 @@ errors: allErrors,
 formInvalid: st.tried && firstBad !== null,
 cSent: !!st.cSent,
 cInvalid: !!st.cTried && cFirstBad !== null,
-contactWa: cFirstBad === null ? WA + '?text=' + enc(contactText) : '',
-contactMail: cFirstBad === null ? MAIL + '?subject=' + enc(val('cf-onderwerp') || 'Vraag via de website') + '&body=' + enc(contactText) : '',
 cSubmit: function (e) {
+stop(e);
 if (cFirstBad === null) {
-setTimeout(function () {
+if (self.state.sending) return;
+self.setState({ sending: true, sendErrC: false });
+sendMessage(val('cf-onderwerp') || 'Vraag via de website', (val('cf-voornaam') + ' ' + val('cf-achternaam')).trim(), val('cf-mail'), val('cf-tel'), contactText, function () {
 ['cf-voornaam', 'cf-achternaam', 'cf-mail', 'cf-tel', 'cf-onderwerp', 'cf-vraag'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
 var nf = {};
 for (var k in self.state.form) if (k.indexOf('cf-') !== 0) nf[k] = self.state.form[k];
-self.setState({ form: nf, cTried: false, cSent: false, view: 13, thanksKind: 'contact', menuOpen: false, searchOpen: false });
-jump('top', false);
-}, 400);
+self.setState({ form: nf, cTried: false, cSent: false, sending: false, sendErrC: false, menuOpen: false, searchOpen: false });
+goThanks('contact');
+}, function () { self.setState({ sending: false, sendErrC: true }); });
 return;
 }
-stop(e);
 self.setState({ cTried: true });
 var el = document.getElementById(cFirstBad);
 if (el) {
@@ -546,15 +596,17 @@ if (el) el.value = '';
 self.setState({ form: next, cTried: false, cSent: false });
 },
 submitCheck: function (e) {
+stop(e);
 if (firstBad === null) {
-setTimeout(function () {
+if (self.state.sending) return;
+self.setState({ sending: true, sendErrO: false });
+sendMessage('Offerteaanvraag via de website', (val('of-voornaam') + ' ' + val('of-achternaam')).trim(), val('of-mail'), val('of-tel'), offerteText, function () {
 ['of-voornaam', 'of-achternaam', 'of-tel', 'of-mail', 'of-m2', 'of-straat', 'of-huisnr', 'of-toev', 'of-postcode', 'of-plaats', 'of-bericht'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
-self.setState({ form: {}, soort: -1, tried: false, sent: false, soortOpen: false, quote: [], autoMsg: '', view: 13, thanksKind: 'offerte', menuOpen: false, searchOpen: false });
-jump('top', false);
-}, 400);
+self.setState({ form: {}, soort: -1, tried: false, sent: false, soortOpen: false, quote: [], autoMsg: '', sending: false, sendErrO: false, menuOpen: false, searchOpen: false });
+goThanks('offerte');
+}, function () { self.setState({ sending: false, sendErrO: true }); });
 return;
 }
-stop(e);
 self.setState({ tried: true, soortOpen: false });
 var el = document.getElementById(firstBad === 'soort' ? 'soort-btn' : firstBad);
 if (el) {
