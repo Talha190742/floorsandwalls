@@ -683,43 +683,7 @@ return v;
 function each(root, sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), fn); }
 
 
-var snSvg = function (d) { return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"></path></svg>'; };
-function snState(box) {
-var w = box.parentNode;
-if (!w || !w.classList.contains('sn-wrap')) return;
-var max = box.scrollWidth - box.clientWidth;
-w.classList.toggle('sn-l', box.scrollLeft > 4);
-w.classList.toggle('sn-r', box.scrollLeft < max - 4);
-}
-function snSetup() {
-each(document, '.subnav', function (box) {
-if (!box.parentNode.classList.contains('sn-wrap')) {
-var w = document.createElement('div');
-w.className = 'sn-wrap';
-box.parentNode.insertBefore(w, box);
-w.appendChild(box);
-[['l', 'Vorige soorten', 'M15 5l-7 7 7 7', -1], ['r', 'Meer soorten', 'M9 5l7 7-7 7', 1]].forEach(function (a) {
-var b = document.createElement('button');
-b.type = 'button';
-b.className = 'sn-arrow sn-arrow-' + a[0];
-b.setAttribute('aria-label', a[1]);
-b.innerHTML = snSvg(a[2]);
-b.addEventListener('click', function () { box.scrollBy({ left: a[3] * Math.max(160, box.clientWidth * 0.7), behavior: 'smooth' }); });
-w.appendChild(b);
-});
-box.addEventListener('scroll', function () { snState(box); }, { passive: true });
-box.addEventListener('wheel', function (e) {
-if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || box.scrollWidth <= box.clientWidth) return;
-var max = box.scrollWidth - box.clientWidth;
-if ((e.deltaY < 0 && box.scrollLeft <= 0) || (e.deltaY > 0 && box.scrollLeft >= max)) return;
-e.preventDefault();
-box.scrollLeft += e.deltaY;
-}, { passive: false });
-}
-snState(box);
-});
-}
-window.addEventListener('resize', function () { each(document, '.subnav', snState); });
+
 var lastView = null;
 function render() {
 var keepY = window.pageYOffset || 0;
@@ -814,11 +778,16 @@ if (!sameView) {
 each(document, '.subnav', function (box) {
 var on = box.querySelector('.chip.on');
 if (!on || box.offsetParent === null) return;
-var bl = box.getBoundingClientRect().left, ol = on.getBoundingClientRect().left;
-box.scrollLeft = Math.max(0, box.scrollLeft + (ol - bl) - (box.clientWidth - on.offsetWidth) / 2);
+var chips = Array.prototype.slice.call(box.querySelectorAll('.chip'));
+var i = chips.indexOf(on);
+if (i <= 0) { box.scrollLeft = 0; return; }
+var prev = chips[i - 1];
+var pad = parseFloat(getComputedStyle(box).paddingLeft) || 0;
+var bl = box.getBoundingClientRect().left;
+var pl = prev.getBoundingClientRect().left - bl + box.scrollLeft;
+box.scrollLeft = Math.max(0, pl + prev.offsetWidth / 2);
 });
 }
-snSetup();
 if (sameView) {
 document.body.style.minHeight = '';
 if (Math.abs((window.pageYOffset || 0) - keepY) > 1) window.scrollTo(0, keepY);
