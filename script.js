@@ -1,4 +1,14 @@
 (function () {
+// Bij verversen (F5 / Ctrl+Shift+R) altijd terug naar de beginpagina. Een gedeelde link naar een pagina blijft wel werken.
+try {
+var navE = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+var isReload = navE ? navE.type === 'reload' : (performance.navigation && performance.navigation.type === 1);
+if (isReload && location.hash) {
+history.replaceState(null, '', location.pathname + location.search);
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
+}
+} catch (err) {}
 var vals = {};
 var ROUTES = { '-1': '', '0': 'laminaat', '1': 'click-pvc-visgraat', '2': 'plak-pvc-visgraat', '3': 'pvc-marmerlook-panelen', '4': 'akoestische-panelen', '5': 'hongaarse-punt-vloeren', '6': 'tegel-laminaat', '7': 'visgraat-laminaat', '8': 'cinewalls', '10': 'over-floors-walls', '11': 'offerte-aanvragen', '12': 'contact-opnemen', '13': 'bedankt', '14': 'privacyverklaring' };
 var settingHash = false;
