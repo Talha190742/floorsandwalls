@@ -102,7 +102,7 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;font-weight:60
 .hero-photo{position:relative;isolation:isolate;overflow:hidden;background:#13244A}.hero-photo::before{content:"";position:absolute;inset:-12px;z-index:-2;background:url(fotos/mushfoto.webp) center 55%/cover no-repeat,url(fotos/mushfoto.webp.jpeg) center 55%/cover no-repeat;filter:blur(3px) saturate(.85);opacity:.55}.hero-photo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(19,36,74,.94) 0%,rgba(19,36,74,.82) 45%,rgba(31,63,143,.55) 100%)}.hero-photo>div{position:relative;z-index:1}
 .hero-photo h1{color:#fff !important}
 .hero-photo p{color:#D2D9E8 !important}
-.hero-photo a[href="#collectie"]{background:#F5B83D !important;color:#13244A !important}
+.hero-photo a[href="#collectie"],.hero-photo a[href="#laminaat"]{background:#F5B83D !important;color:#13244A !important}
 .hero-photo a[data-click="navOfferte"]{background:transparent !important;color:#fff !important;border-color:rgba(255,255,255,.7) !important}
 
 .brand-logo{flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;position:relative;background:#fff}
@@ -222,3 +222,14 @@ img[loading=lazy]{background:#E9ECF2}
 @media (max-width:860px){.cw-hero-in,.cw-led-in,.cw-two{grid-template-columns:minmax(0,1fr);gap:28px}.cw-hero-img{aspect-ratio:4/3}.cw-gal{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:200px}}
 @media (max-width:600px){.cw-checks{grid-template-columns:minmax(0,1fr)}.cw-parts,.cw-steps{grid-template-columns:minmax(0,1fr)}.cw-sec{padding-top:44px}.cw-gal{grid-auto-rows:160px;gap:10px}.cw-lb{padding:56px 8px}.cw-lb-nav{top:auto;bottom:8px;transform:none}.cw-quote blockquote{font-size:18px}.cw-hero-in{padding-bottom:40px}}
 @media (prefers-reduced-motion:reduce){.cw-tile img,.cw-btn,.cw-led-img img{transition:none}}
+
+/* Collectie: 3 kolommen op laptop, Cinewall breed op tablet */
+@media (min-width: 900px){.cat-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important}}
+@media (min-width: 560px) and (max-width: 899px){.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.cat-grid .cat-cine{grid-column:1 / -1}.cat-grid .cat-cine img{height:280px !important}}
+
+/* Header: logo, menu en Offerte-knop altijd op één regel */
+.hdr-row{flex-wrap:nowrap !important}
+.hdr-nav{flex-wrap:nowrap !important;white-space:nowrap}
+.hdr-cta{white-space:nowrap}
+@media (max-width:1180px){.hdr-row{gap:16px 20px !important}.hdr-nav{gap:8px 22px !important}}
+@media (max-width:1040px){.hdr-nav{gap:8px 16px !important;font-size:14px !important}.hdr-cta{padding:12px 16px !important;font-size:14px !important}}
