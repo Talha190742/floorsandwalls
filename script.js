@@ -174,9 +174,12 @@ var tegel = real('Tegel laminaat zwart', 12.99, 0);
 var visgraat = real('Visgraat laminaat houtlook', 11.99, 0);
 var kunstgras = real('Kunstgras Rotterdam', 8.99, -1);
 var clickLam = real('Laminaat', 7.95, 0);
+var V2 = {};
+'attf629-m.webp attf629-sfeer.webp attf629.webp attf638-m.webp attf638-sfeer.webp attf638.webp attf647-m.webp attf647-sfeer.webp attf647.webp attf650-m.webp attf650-sfeer.webp attf650.webp attf652-m.webp attf652-sfeer.webp attf652.webp attf654-m.webp attf654-sfeer.webp attf654.webp atwtf649-m.webp atwtf649-sfeer.webp atwtf649.webp atwtf655-m.webp atwtf655.webp cael2135-m.webp cael2151-m.webp cael2152-m.webp cael2172-m.webp cael2172-sfeer.webp cael2173-m.webp cael2190-m.webp cael2192-m.webp cael2240-m.webp caepl015-m.webp catfel2035-m.webp catfel2065-m.webp catfel2078-m.webp catfel2855-m.webp catfel2856-m.webp ck2950-m.webp ck3050-m.webp ck3150-m.webp cl4547-m.webp cl4570-m.webp cl4572-m.webp cl6600-m.webp cl6603-m.webp cs57449-m.webp cs57452-m.webp cs57453-m.webp cs64714-m.webp cs64715-m.webp cs64818-m.webp cs67899-m.webp cs69081-m.webp css69076-m.webp css69077-m.webp css69078-m.webp css69079-m.webp css69080-m.webp czel1056-m.webp czel1062-m.webp czel1093-m.webp czel1094-m.webp czel2968-m.webp czepl139-m.webp gd62961-m.webp gd62963-m.webp gd64051-m.webp gd64052-m.webp hs023-m.webp hs389-m.webp it062-m.webp it093-m.webp it205-m.webp it212-m.webp it222-m.webp it229-m.webp it237-m.webp it251-m.webp it253-m.webp it381-m.webp it677-m.webp it967-m.webp ks157-m.webp ks9636-m.webp kself186-m.webp kself237-m.webp kself637-m.webp kself812-m.webp ksepl167-m.webp kstf9625-m.webp kstf9647-m.webp kstf9669-m.webp kstfel2203-m.webp kstfelf661-m.webp kstfelf662-m.webp lga9940-m.webp lga9945-m.webp lga9950-m.webp lga9960-m.webp lga9965-m.webp lga9970-m.webp lga9975-m.webp lgael2150-m.webp lgael2151-m.webp lgael2152-m.webp lgael2153-m.webp lgael2402-m.webp lgael2403-m.webp lgatfel2014-m.webp lgatfel2026-m.webp lgatfel2027-m.webp lgatfel2028-m.webp lgatfel2029-m.webp lgatfel2043-m.webp lgatfel2202-m.webp lgatfel2209-m.webp mp017-m.webp mp079-m.webp mp086-m.webp mp185-m.webp mp192-m.webp mp208-m.webp mp415-m.webp mp456-m.webp mp501-m.webp mp942-m.webp mp959-m.webp mp959.webp mp973-m.webp mp980-m.webp mp997-m.webp mt40301-m.webp mt80631-m.webp mt80641-m.webp mt80651-m.webp mt80661-m.webp mt80671-m.webp pme80871-m.webp pme80881-m.webp pme80891-m.webp pme80901-m.webp se9540-m.webp se9540-sfeer.webp se9550-m.webp se9560-m.webp se9570-m.webp se9580-m.webp se9600-m.webp sm5001-m.webp sm5001.webp sm5002-m.webp sm5002.webp sm5003-m.webp sm5003.webp sm5004-m.webp sm5004-sfeer.webp sm5004.webp sm5005-m.webp sm5005.webp st6000-m.webp st6020-m.webp st6030-m.webp sttf820-m.webp sttf821-m.webp sttf822-m.webp sttf823-m.webp sttf823.webp sttf824-m.webp sttf825-m.webp sttf826-m.webp sttf827-m.webp tlv8070-m.webp tlv9000-m.webp tlv9000.webp tlv9023-m.webp tlv9060-m.webp tlv9060.webp tlv9075-m.webp tlv9075.webp ue1715-m.webp ue1745-m.webp us30090-m.webp us30220-m.webp us3274-m.webp us4443-m.webp us4447-m.webp us4448-m.webp us4450-m.webp ville63262-m.webp ville63264-m.webp ville63271-m.webp ville63273-m.webp ville63274-m.webp ville63274.webp ville63276-m.webp ville63276.webp ville63277-m.webp ville64111-m.webp ville64111.webp wp4003-m.webp wp4004-m.webp wp4005-m.webp wp4006-m.webp wpm112-m.webp wpm112.webp wpm120-m.webp wpm120.webp wpm129-m.webp wpm129-sfeer.webp wpm129.webp wpm130-m.webp wpm130.webp wpm132-m.webp wpm134-m.webp wpm136-m.webp wpm138-m.webp wpms330-m.webp wpms340-m.webp wpms360-m.webp wpms370-m.webp wpms380-m.webp wpms390-m.webp wpms400-m.webp wpms410-m.webp wpms420-m.webp wps7330-m.webp wps7340-m.webp wps7360-m.webp'.split(' ').forEach(function (f) { V2[f] = true; });
+var vp = function (f) { return (V2[f] ? 'vloeren2/' : 'vloeren/') + f; };
 var mk = function (rows, cat) {
 return rows.map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) { return ((a.r[5] ? 0 : 1) - (b.r[5] ? 0 : 1)) || (a.i - b.i); }).map(function (o) { return o.r; }).map(function (r) {
-return { room: r[6] ? 'vloeren/' + r[6] : '', photo: 'Foto volgt binnenkort', name: r[0], coll: r[1], decor: r[2], price: r[3], pak: r[4], cat: cat, img: r[5] ? 'vloeren/' + r[5] : '', full: r[0], sub: '', priceText: r[3] == null ? 'Prijs op aanvraag' : euro(r[3]) + ' per m²', pakText: '' };
+return { room: r[6] ? vp(r[6]) : '', photo: 'Foto volgt binnenkort', name: r[0], coll: r[1], decor: r[2], price: r[3], pak: r[4], cat: cat, img: r[5] ? vp(r[5]) : '', full: r[0], sub: '', priceText: r[3] == null ? 'Prijs op aanvraag' : euro(r[3]) + ' per m²', pakText: '' };
 });
 };
 var data = [
@@ -266,7 +269,23 @@ jump(id, wasHome);
 };
 };
 window.__pf = window.__pf || {};
-var th = function (u) { return /^vloeren\/[a-z0-9]+\.webp$/.test(u) ? u.replace(/\.webp$/, '-m.webp') : u; };
+var MFAIL = window.__mFail = window.__mFail || {};
+if (!window.__mFailHook) {
+window.__mFailHook = true;
+document.addEventListener('error', function (e) {
+var t = e.target;
+if (!t || t.tagName !== 'IMG') return;
+var u = t.getAttribute('src') || '';
+var m2 = u.match(/^vloeren2\/([a-z0-9-]+\.webp)$/);
+if (m2 && !/-m\.webp$/.test(u)) { t.removeAttribute('srcset'); t.setAttribute('src', 'vloeren/' + m2[1]); return; }
+var m = u.match(/^vloeren2?\/([a-z0-9]+)-m\.webp$/);
+if (!m) return;
+MFAIL[m[1]] = true;
+t.removeAttribute('srcset');
+t.setAttribute('src', vp(m[1] + '.webp'));
+}, true);
+}
+var th = function (u) { var m = /^vloeren2?\/([a-z0-9]+)\.webp$/.exec(u); return m && !MFAIL[m[1]] && V2[m[1] + '-m.webp'] ? 'vloeren2/' + m[1] + '-m.webp' : u; };
 var byKey = {};
 data.forEach(function (c) { c.products.forEach(function (p) { if (p.img) byKey[p.img] = p; }); });
 var favs = (st.favs || []).filter(function (k) { return byKey[k]; });
@@ -542,7 +561,7 @@ floors: soortOrder.map(function (i) { return cats[i]; }).filter(function (c) { r
 walls: soortOrder.map(function (i) { return cats[i]; }).filter(function (c) { return c.group === 'Wandpanelen'; }),
 catName: pvcOn ? 'Visgraat PVC' : data[sel].name,
 catIntro: INTRO[sel],
-catHero: ({ 0: 'fotos/categorie-laminaat.webp', 1: 'fotos/categorie-visgraat-pvc-klik.webp', 2: 'fotos/categorie-visgraat-pvc-plak.webp', 3: 'fotos/categorie-pvc-marmerlook-panelen.webp', 4: 'fotos/categorie-akoestische-panelen.webp', 5: 'fotos/categorie-hongaarse-punt.webp', 6: 'fotos/categorie-tegel-laminaat.webp', 7: 'fotos/categorie-visgraat-laminaat.webp' })[sel] || (data[sel].products[0] && data[sel].products[0].img) || '',
+catHero: ({ 0: 'fotos/categorie-laminaat.webp', 1: 'fotos/categorie-visgraat-pvc-klik.webp', 2: 'fotos/categorie-visgraat-pvc-plak.webp', 3: 'fotos/categorie-pvc-marmerlook-panelen.webp', 4: 'fotos/categorie-akoestische-panelen.webp', 5: 'fotos/categorie-hongaarse-punt.webp', 6: 'fotos/categorie-tegel.webp', 7: 'fotos/categorie-visgraat.webp' })[sel] || (data[sel].products[0] && data[sel].products[0].img) || '',
 catGroup: data[sel].group,
 catCount: data[sel].products.length + ' producten',
 examples: (function () { var ex = products.slice(0, st.shown || 8).map(show); setTimeout(function () { products.slice(0, (st.shown || 8) + 8).forEach(function (q) { if (q.img && !window.__pf[q.img]) { window.__pf[q.img] = 1; var im = new Image(); im.src = q.img; } }); }, 400); return ex; })(),
